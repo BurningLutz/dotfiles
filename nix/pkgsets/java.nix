@@ -1,10 +1,10 @@
 pkgs: with pkgs; [
   ( maven.override
-      { jdk_headless = openjdk21_headless;
+      { jdk_headless = openjdk25_headless;
       }
   )
   ( jdt-language-server.override
-      { jdk = openjdk21_headless;
+      { jdk25 = openjdk25_headless;
       }
   )
 ]
