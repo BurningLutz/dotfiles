@@ -93,20 +93,6 @@ vim.diagnostic.config
   }
 }
 
--- auto enabled lsp servers.
--- use trailing commas for better commenting.
-vim.lsp.enable {
-  "clangd",
-  "eslint",
-  "gopls",
-  "hls",
-  "jsonls",
-  "lua_ls",
-  "pyright",
-  "rust_analyzer",
-  "ts_ls",
-}
-
 -- # EDITOR OPTIONS ############################################################
 -- I use dark color scheme.
 opt.background     = "dark"
