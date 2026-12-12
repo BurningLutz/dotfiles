@@ -1,7 +1,13 @@
 set BASE (dirname (status filename))
 set -x PKGSETS_STATE_PATH ~/.local/state/dotfiles/pkgsets
-set -x PKGSETS_BUILT_PATH ~/.config/home-manager/pkgsets
 set -x PKGSETS_PATH       $BASE/../nix/pkgsets
+
+
+function available_pkgsets
+  for dir in $PKGSETS_PATH/*/
+    basename -- $dir
+  end
+end
 
 
 function include -a pkgset
@@ -10,21 +16,20 @@ function include -a pkgset
 
   # --all is used.
   if set -q _flag_all
-    for pkgset in (ls $PKGSETS_PATH)
-      include $pkgset
-    end
+    set -l pkgsets (available_pkgsets)
+    write_pkgsets pkgsets
 
     return
   # no pkgset is provided.
-  else if test -z $pkgset
+  else if test -z "$pkgset"
     echo No package set provided.
     exit 3
   else
     set pkgset (basename $pkgset)
 
     # pkgset not available.
-    if ! test -e $PKGSETS_PATH/$pkgset
-      echo Package set `$pkgset` is not available.
+    if ! contains -- $pkgset (available_pkgsets)
+      echo Package set "$pkgset" is not available.
       exit 4
     end
 
@@ -49,7 +54,7 @@ function exclude -a pkgset
 
     return
   # no pkgset is provided.
-  else if test -z $pkgset
+  else if test -z "$pkgset"
     echo No package set provided.
     exit 3
   else
@@ -60,7 +65,7 @@ function exclude -a pkgset
     if set ix (contains -i $pkgset $pkgsets)
       set -e pkgsets[$ix]
     else
-      echo Package set `$pkgset` is not included.
+      echo Package set "$pkgset" is not included.
       exit 5
     end
 
@@ -87,29 +92,15 @@ function write_pkgsets -S -a var
 end
 
 
-function sync_pkgsets -S
-  rm -rf $PKGSETS_BUILT_PATH
-  mkdir -p $PKGSETS_BUILT_PATH
-
-  read_pkgsets pkgsets
-
-  for pkgset in $pkgsets
-    set pkgset_path $PKGSETS_PATH/$pkgset
-    if test -e $pkgset_path
-      cp $pkgset_path $PKGSETS_BUILT_PATH/$pkgset
-    end
-  end
-end
-
-
 function list
+  set -l available (available_pkgsets)
   # test if file exists and is not empty.
   if test -e $PKGSETS_STATE_PATH; and test -s $PKGSETS_STATE_PATH
     read_pkgsets pkgsets
 
     echo -e "\e[0;32mIncluded package sets are:\e[0m"
     for pkgset in $pkgsets
-      if test -e $PKGSETS_PATH/$pkgset
+      if contains -- $pkgset $available
         echo $pkgset
       else
         echo $pkgset '(missing)'
@@ -119,21 +110,9 @@ function list
     echo -e "\e[0;31mNo package set included.\e[0m"
   end
 
-  # test if dir exists and is not empty.
-  if test -e $PKGSETS_BUILT_PATH; and test -n "$(ls $PKGSETS_BUILT_PATH)"
-    set pkgsets (ls $PKGSETS_BUILT_PATH)
-
-    echo -e "\e[0;32mBuilt package sets are:\e[0m"
-    for pkgset in $pkgsets
-      echo $pkgset
-    end
-  else
-    echo -e "\e[0;31mNo package set built.\e[0m"
-  end
-
   # list available package sets.
   echo -e "\e[0;32mAvailable package sets are:\e[0m"
-  for pkgset in (ls $PKGSETS_PATH)
+  for pkgset in $available
     echo $pkgset
   end
 end

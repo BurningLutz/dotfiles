@@ -7,7 +7,11 @@ let
 
   pkgsetsRootDir   = root + /nix/pkgsets;
   pkgsetsStatePath = home + /.local/state/dotfiles/pkgsets;
-  pkgsetsIncluded  = readFile pkgsetsStatePath
+  pkgsetsIncluded  = (
+                       if pathExists pkgsetsStatePath
+                          then readFile pkgsetsStatePath
+                          else ""
+                     )
                      |> strings.splitString "\n"
                      |> filter (c: c != "")
                      ;

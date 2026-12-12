@@ -6,6 +6,10 @@ set subcmd $argv[1]
 
 # dispatch subcommand
 switch $subcmd
+  case --help
+    echo 'Usage: pkgset list                    Show selected and available sets'
+    echo '       pkgset include <name> | --all  Select one or all sets'
+    echo '       pkgset exclude <name> | --all  Deselect one or all sets'
   case include
     include $argv[2]
   case exclude

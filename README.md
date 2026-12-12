@@ -52,7 +52,7 @@ To mitigate the issue, many packages were splitted outside `home.nix` into separ
 
 The `pkgset` provides all functions to manage them.
 
-- `pkgset list` lists all selected and built package sets.
+- `pkgset list` lists selected and available package sets.
 - `pkgset include <pkgset>` select the `<pkgset>`.
 - `pkgset exclude <pkgset>` exclude the `<pkgset>` from selection.
 
