@@ -76,7 +76,7 @@ end
 -- # PLUGINS ###################################################################
 vim.opt.rtp:prepend "~/.local/share/nvim/lazy/lazy.nvim"
 
-require "lazy".setup "plugins"
+require "lazy".setup "plugin-specs"
 
 -- # LUA API EDITOR CONFIG #####################################################
 -- diagnostics
