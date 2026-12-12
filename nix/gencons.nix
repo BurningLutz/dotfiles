@@ -15,6 +15,7 @@ let
   rootHomefileDir     = root + /home;
   pkgsetsHomefileDirs = pkgsetsIncluded
                         |> map (p: pkgsetsRootDir + "/${p}/home")
+                        |> filter pathExists
                         ;
   homefileDirs        = [rootHomefileDir] ++ pkgsetsHomefileDirs;
 
