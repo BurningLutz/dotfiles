@@ -1,0 +1,108 @@
+with builtins;
+with import <nixpkgs/lib>;
+
+let
+  root = /. + getEnv "DOTFILES_ROOT";
+  home = /. + getEnv "HOME";
+
+  pkgsetsRootDir   = root + /nix/pkgsets;
+  pkgsetsStatePath = home + /.local/state/dotfiles/pkgsets;
+  pkgsetsIncluded  = readFile pkgsetsStatePath
+                     |> strings.splitString "\n"
+                     |> filter (c: c != "")
+                     ;
+
+  rootHomefileDir     = root + /home;
+  pkgsetsHomefileDirs = pkgsetsIncluded
+                        |> map (p: pkgsetsRootDir + "/${p}/home")
+                        ;
+  homefileDirs        = [rootHomefileDir] ++ pkgsetsHomefileDirs;
+
+  mergeHomefiles = merged: current:
+                     let
+                       both  = intersectAttrs merged current;
+                       names = attrNames both;
+                     in
+                       if both == {}
+                          then merged // current
+                          else throw "conflict homefiles: ${toString names}"
+                   ;
+  homefiles = homefileDirs
+              |> map
+                 ( d:
+                   filesystem.listFilesRecursive d
+                   |> map
+                      ( fp:
+                        { name  = path.removePrefix d fp;
+                          value = { source = fp; };
+                        }
+                      )
+                   |> listToAttrs
+                 )
+              |> foldl' mergeHomefiles {}
+              ;
+
+  pkgFiles = pkgsetsIncluded
+             |> map (d: pkgsetsRootDir + "/${d}/packages.nix")
+             |> filter pathExists
+             ;
+  indent = sameline: w: lines:
+    lines
+    |> lists.imap0
+       ( i: l:
+         if sameline && i == 0
+            then l
+            else strings.replicate w " " + l
+       )
+    ;
+  exactPrintPkgSource = fp:
+    [
+      ["("]
+      (
+        [
+          ["("]
+          (
+            readFile fp
+            |> strings.splitString "\n"
+            |> filter (l: l != "")
+            |> indent false 2
+          )
+          [")"]
+          ["pkgs"]
+        ]
+        |> concatLists
+        |> indent false 2
+      )
+      [")"]
+    ]
+    |> concatLists
+    |> indent false 2
+    ;
+  extraPkgsSourceCode =
+    [
+      ["concatLists ["]
+      (concatMap exactPrintPkgSource pkgFiles)
+      ["]"]
+    ]
+    |> concatLists
+    |> indent true 2
+    |> concatStringsSep "\n"
+    ;
+in
+''
+pkgs:
+with builtins;
+
+${
+generators.toPretty
+{
+  allowPrettyValues = true;
+}
+{
+  username      = getEnv "USER";
+  homeDirectory = home;
+  homefiles     = homefiles;
+  extraPackages = { __pretty = x: x; val = extraPkgsSourceCode; };
+}
+}
+''

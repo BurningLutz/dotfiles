@@ -2,4 +2,5 @@
 
 pushd scripts 1>/dev/null
 fish build.fish
+home-manager switch
 popd 1>/dev/null

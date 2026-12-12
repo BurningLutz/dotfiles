@@ -6,7 +6,5 @@ mkdir -p ~/.config/home-manager
 cp ../nix/nix.conf ~/.config/nix/
 cp ../nix/home.nix ~/.config/home-manager/
 
-set -x DOTFILES_PATH (realpath ..)
-nix eval -f ../nix/vars.nix > ~/.config/home-manager/vars.nix
-
-sync_pkgsets
+set -x DOTFILES_ROOT (realpath ..)
+nix eval --raw -f ../nix/gencons.nix > ~/.config/home-manager/cons.nix

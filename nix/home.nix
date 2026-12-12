@@ -1,23 +1,15 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 with builtins;
 
 let
-  vars = import ./vars.nix;
-
-  pkgPath  = ./pkgsets;
-  loadPkg  = path: import path pkgs;
-  setPaths = map (name: pkgPath + "/${name}") (attrNames (readDir pkgPath));
-  pkgSets  = if pathExists pkgPath then
-               concatMap loadPkg setPaths
-             else
-               [];
+  cons = import ./cons.nix pkgs;
 in rec
 {
   # Home Manager needs a bit of information about you and the paths it should
   # manage.
-  home.username      = vars.username;
-  home.homeDirectory = vars.homeDirectory;
+  home.username      = cons.username;
+  home.homeDirectory = cons.homeDirectory;
 
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
@@ -30,7 +22,7 @@ in rec
 
   # The home.packages option allows you to install Nix packages into your
   # environment.
-  home.packages = with pkgs; pkgSets ++ [
+  home.packages = with pkgs; cons.extraPackages ++ [
     fd
     git
     git-lfs
@@ -60,7 +52,7 @@ in rec
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.
-  home.file = vars.homefiles // {
+  home.file = cons.homefiles // {
     # # Building this configuration will create a copy of 'dotfiles/screenrc' in
     # # the Nix store. Activating the configuration will then make '~/.screenrc' a
     # # symlink to the Nix store copy.
