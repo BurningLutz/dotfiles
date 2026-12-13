@@ -8,10 +8,10 @@ My dot files.
 
 # Installation
 
-Simply run `setup`. Don't worry, it's idempotent. :tada::tada::tada:
-
 > [!IMPORTANT]
-> Be sure to change personal infos(username etc.) across many config files before you run `setup`.
+> Be sure to copy `profile.nix.example` to `profile.nix` and fill in your Git info before you run `setup`.
+
+Simply run `setup`. Don't worry, it's idempotent. :tada::tada::tada:
 
 > [!NOTE]
 > The `setup` inherently invokes `build` & `home-manager switch` to make your dotfiles ready.
@@ -31,6 +31,12 @@ There are some custom scripts specific to different situation(mostly install dep
 
 Run them standalone as you need.
 
+## Templates
+
+To turn a dotfile into a template, move it from `home/` to `template/` and keep the same relative path. This works for pkgsets too.
+
+Use `{{git.name}}` for `git.name` in `profile.nix` and `{{HOME}}` for your home directory. Be sure to quote or escape values as needed.
+
 # Maintenance
 
 The maintenance is basically made up of two steps: `build` & `home-manager switch`.
@@ -38,6 +44,7 @@ The maintenance is basically made up of two steps: `build` & `home-manager switc
 ## Build Distribution
 
 When you change your dotfiles(homefiles, package sets enabled etc.), you need to run `build` to prepare files for home-manager.
+Run `build` again after editing `profile.nix` or a template.
 
 ## Switch Snapshot
 

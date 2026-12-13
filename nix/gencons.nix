@@ -23,6 +23,27 @@ let
                         ;
   homefileDirs        = [rootHomefileDir] ++ pkgsetsHomefileDirs;
 
+  rootTemplateDir     = root + /template;
+  pkgsetsTemplateDirs = pkgsetsIncluded
+                        |> map (p: pkgsetsRootDir + "/${p}/template")
+                        |> filter pathExists
+                        ;
+  templateDirs        = optional (pathExists rootTemplateDir) rootTemplateDir ++ pkgsetsTemplateDirs;
+
+  values = (import (root + /profile.nix)) // { HOME = toString home; };
+
+  render = fp:
+    readFile fp
+    |> split "[{][{]([^{}]+)[}][}]"
+    |> concatMapStrings
+       ( part:
+         if isString part
+            then part
+            else strings.splitString "." (head part)
+                 |> foldl' (v: k: v.${k}) values
+       )
+    ;
+
   mergeHomefiles = merged: current:
                      let
                        both  = intersectAttrs merged current;
@@ -32,20 +53,23 @@ let
                           then merged // current
                           else throw "conflict homefiles: ${toString names}"
                    ;
-  homefiles = homefileDirs
+  filesFrom = dirs: fileSpec:
+              dirs
               |> map
                  ( d:
                    filesystem.listFilesRecursive d
                    |> map
                       ( fp:
                         { name  = path.removePrefix d fp;
-                          value = { source = fp; };
+                          value = fileSpec fp;
                         }
                       )
                    |> listToAttrs
                  )
-              |> foldl' mergeHomefiles {}
               ;
+  staticFiles   = filesFrom homefileDirs (fp: { source = fp; });
+  renderedFiles = filesFrom templateDirs (fp: { text = render fp; });
+  homefiles     = foldl' mergeHomefiles {} (staticFiles ++ renderedFiles);
 
   pkgFiles = pkgsetsIncluded
              |> map (d: pkgsetsRootDir + "/${d}/packages.nix")
