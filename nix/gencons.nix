@@ -23,16 +23,7 @@ let
                         ;
   homefileDirs        = [rootHomefileDir] ++ pkgsetsHomefileDirs;
 
-  mergeHomefiles = merged: current:
-                     let
-                       both  = intersectAttrs merged current;
-                       names = attrNames both;
-                     in
-                       if both == {}
-                          then merged // current
-                          else throw "conflict homefiles: ${toString names}"
-                   ;
-  homefiles = homefileDirs
+  staticFiles = homefileDirs
               |> map
                  ( d:
                    filesystem.listFilesRecursive d
@@ -44,8 +35,29 @@ let
                       )
                    |> listToAttrs
                  )
-              |> foldl' mergeHomefiles {}
               ;
+
+  templateDirs = [ (root + /template) ]
+    ++ map (p: pkgsetsRootDir + "/${p}/template") pkgsetsIncluded
+    |> filter pathExists
+    ;
+
+  renderedFiles = import ./render-templates.nix {
+    profilePath = root + /profile.nix;
+    homeDirectory = getEnv "HOME";
+    inherit templateDirs;
+  };
+
+  filesByTarget = zipAttrs (staticFiles ++ renderedFiles);
+  conflicts = filterAttrs (_: files: length files > 1) filesByTarget;
+  homefiles =
+    if conflicts == {} then
+      mapAttrs (_: files: removeAttrs (head files) [ "origin" ]) filesByTarget
+    else
+      let
+        describeConflict = target: files:
+          "${target}: ${concatMapStringsSep " and " (file: toString (file.origin or file.source)) files}";
+      in throw "conflict homefiles:\n${concatStringsSep "\n" (mapAttrsToList describeConflict conflicts)}";
 
   pkgFiles = pkgsetsIncluded
              |> map (d: pkgsetsRootDir + "/${d}/packages.nix")
@@ -102,6 +114,8 @@ ${
 generators.toPretty
 {
   allowPrettyValues = true;
+  # Nix indented strings strip leading whitespace shared by all lines.
+  multiline = false;
 }
 {
   username      = getEnv "USER";
