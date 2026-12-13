@@ -53,7 +53,7 @@ let
                           then merged // current
                           else throw "conflict homefiles: ${toString names}"
                    ;
-  filesFrom = dirs: mkFile:
+  filesFrom = dirs: fileSpec:
               dirs
               |> map
                  ( d:
@@ -61,7 +61,7 @@ let
                    |> map
                       ( fp:
                         { name  = path.removePrefix d fp;
-                          value = mkFile fp;
+                          value = fileSpec fp;
                         }
                       )
                    |> listToAttrs
