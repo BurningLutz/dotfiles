@@ -1,0 +1,7 @@
+{
+  git = {
+    user = "github-login";
+    name = "Your Name";
+    email = "you@example.com";
+  };
+}
