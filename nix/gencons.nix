@@ -28,10 +28,15 @@ let
                         |> map (p: pkgsetsRootDir + "/${p}/template")
                         |> filter pathExists
                         ;
-  templateDirs        = optional (pathExists rootTemplateDir) rootTemplateDir ++ pkgsetsTemplateDirs;
+  templateDirs        = optional (pathExists rootTemplateDir) rootTemplateDir
+                        ++ pkgsetsTemplateDirs;
 
+  trySubstitute = v: k:
+    if hasAttr k v
+       then v.${k}
+       else throw "missing profile key `${k}` in ${generators.toPretty {} v}"
+    ;
   values = (import (root + /profile.nix)) // { HOME = toString home; };
-
   render = fp:
     readFile fp
     |> split "[{][{]([^{}]+)[}][}]"
@@ -40,7 +45,7 @@ let
          if isString part
             then part
             else strings.splitString "." (head part)
-                 |> foldl' (v: k: v.${k}) values
+                 |> foldl' trySubstitute values
        )
     ;
 
