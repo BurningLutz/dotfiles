@@ -1,6 +1,5 @@
 #!/bin/env fish
 
 pushd scripts 1>/dev/null
-fish build.fish
-home-manager switch
+fish build.fish; and home-manager switch
 popd 1>/dev/null
