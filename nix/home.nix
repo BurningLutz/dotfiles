@@ -27,6 +27,8 @@ in rec
     git
     git-lfs
     htop
+    neovim
+    nil
     nodejs
     pandoc
     ripgrep
@@ -34,7 +36,6 @@ in rec
     tree-sitter
     unzip
     yarn
-    neovim
 
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
