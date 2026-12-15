@@ -1,3 +1,6 @@
+local U   = require "util"
+local api = vim.api
+
 return
 { -- statusline.
   { "nvim-lualine/lualine.nvim"
@@ -68,10 +71,6 @@ return
           hl.TelescopeNormal = { link = "Normal" }
           hl.TelescopeBorder = { link = "TelescopeNormal" }
           hl.TelescopeTitle  = { link = "TelescopeNormal" }
-          -- gitsigns inline word diff highlights.
-          hl.GitSignsAddInline    = { fg = c.bg, bg = c.green }
-          hl.GitSignsChangeInline = { fg = c.bg, bg = c.blue  }
-          hl.GitSignsDeleteInline = { fg = c.bg, bg = c.red   }
           -- blink highlights
           hl.BlinkCmpLabelMatch        = { fg = c.yellow }
           hl.BlinkCmpKindClass         = { link = "Type" }
@@ -128,11 +127,48 @@ return
   -- show file change inline.
 , { "lewis6991/gitsigns.nvim"
   , config = function ()
-      require "gitsigns".setup
+      local M = require "gitsigns"
+
+      M.setup
       { signs_staged_enable = false
-      , word_diff = true
       , update_debounce = 500
       }
+
+      api.nvim_create_autocmd(
+        "FileType"
+      , { pattern  = { "gitsigns-diff", "gitsigns-blame" }
+        , callback = function (ev)
+            local w = api.nvim_get_current_win()
+            local b = ev.buf
+
+            vim.schedule(function ()
+              if api.nvim_win_is_valid(w) and api.nvim_win_get_buf(w) == b then
+                api.nvim_win_call(w, function ()
+                  local width = api.nvim_win_get_width(w)
+
+                  vim.cmd("wincmd L")
+                  vim.cmd("vertical resize " .. width)
+                end)
+              end
+            end)
+          end
+        }
+      )
+
+      -- map for hunks.
+      U.map { "v", "ghs", function ()
+        M.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+      end }
+      U.map { "v", "ghr", function ()
+        M.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+      end }
+      U.map { "n", "ghp", M.preview_hunk }
+
+      U.defcmd("Gdiff"    , "Gitsigns diff", {})
+      U.defcmd("Gblame"   , "Gitsigns blame", {})
+      U.defcmd("Gstage"   , "Gitsigns stage_buffer", {})
+      U.defcmd("Gunstage" , "Gitsigns reset_buffer_index", {})
+      U.defcmd("Greset"   , "Gitsigns reset_buffer", {})
     end
   }
   -- sub-word movements.
@@ -142,8 +178,6 @@ return
   , version = "*" -- Use for stability; omit to use `main` branch for the latest features
   , opts = { indent_lines = false }
   }
-  -- git wrapper.
-, "tpope/vim-fugitive"
   -- highly customizable start screen.
 , { "goolord/alpha-nvim"
   , dependencies = { "nvim-tree/nvim-web-devicons" }

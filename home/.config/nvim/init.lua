@@ -2,6 +2,8 @@
 -- neovim now defaults to the same random seed, we change it everytime.
 math.randomseed(os.time())
 
+local U = require "util"
+
 -- # CONFIG PRIMITIVES ########################################################
 local opt = vim.opt
 local cmd = vim.cmd
@@ -9,22 +11,6 @@ local api = vim.api
 local g   = vim.g
 
 -- # UTILS ####################################################################
-local function map(args)
-  local mode, lhs, rhs = unpack(args)
-  args[1] = nil
-  args[2] = nil
-  args[3] = nil
-
-  vim.keymap.set(mode, lhs, rhs, args)
-end
-local function unmap(args)
-  local mode, lhs = unpack(args)
-  args[1] = nil
-  args[2] = nil
-
-  vim.keymap.del(mode, lhs, args)
-end
-
 local function tmcursor(w, h)
   return require "telescope.themes".get_cursor
   { borderchars =
@@ -224,69 +210,66 @@ api.nvim_create_autocmd(
 
 -- # KEYMAPS ###################################################################
 -- completions.
-unmap { { "i", "s" }, "<Tab>" }
-unmap { { "i", "s" }, "<S-Tab>" }
-map { { "i", "s" }, "<A-j>", "<Cmd>lua vim.snippet.jump(1)<CR>" }
-map { { "i", "s" }, "<A-k>", "<Cmd>lua vim.snippet.jump(-1)<CR>" }
-map { { "n", "o" }, "(", "[(" }
-map { { "n", "o" }, ")", "])" }
-map { "", "<A-n>", ":NvimTreeToggle<CR>" }
+U.unmap { { "i", "s" }, "<Tab>" }
+U.unmap { { "i", "s" }, "<S-Tab>" }
+U.map { { "i", "s" }, "<A-j>", "<Cmd>lua vim.snippet.jump(1)<CR>" }
+U.map { { "i", "s" }, "<A-k>", "<Cmd>lua vim.snippet.jump(-1)<CR>" }
+U.map { { "n", "o" }, "(", "[(" }
+U.map { { "n", "o" }, ")", "])" }
+U.map { "", "<A-n>", ":NvimTreeToggle<CR>" }
 -- sub-word movements.
-map { "", "<A-w>", "<Plug>CamelCaseMotion_w" }
-map { "", "<A-b>", "<Plug>CamelCaseMotion_b" }
-map { "", "<A-e>", "<Plug>CamelCaseMotion_e" }
+U.map { "", "<A-w>", "<Plug>CamelCaseMotion_w" }
+U.map { "", "<A-b>", "<Plug>CamelCaseMotion_b" }
+U.map { "", "<A-e>", "<Plug>CamelCaseMotion_e" }
 -- tab managements.
-map { "", "<A-h>", ":tabprevious<CR>" }
-map { "", "<A-l>", ":tabnext<CR>" }
-map { "", "<A-t>", ":tabnew<CR>" }
-map { "", "<A-W>", ":tabclose<CR>" }
+U.map { "", "<A-h>", ":tabprevious<CR>" }
+U.map { "", "<A-l>", ":tabnext<CR>" }
+U.map { "", "<A-t>", ":tabnew<CR>" }
+U.map { "", "<A-W>", ":tabclose<CR>" }
 -- pane switching.
-map { "", "<C-h>", "<C-w>h" }
-map { "", "<C-l>", "<C-w>l" }
-map { "", "<C-j>", "<C-w>j" }
-map { "", "<C-k>", "<C-w>k" }
+U.map { "", "<C-h>", "<C-w>h" }
+U.map { "", "<C-l>", "<C-w>l" }
+U.map { "", "<C-j>", "<C-w>j" }
+U.map { "", "<C-k>", "<C-w>k" }
 -- most frequently used and lsp.
-map { "n", "<A-)>", function () vim.diagnostic.jump({ count =  1 }) end }
-map { "n", "<A-(>", function () vim.diagnostic.jump({ count = -1 }) end }
-map { "n", "<A-f>", function () require "telescope.builtin".find_files { hidden = true } end }
-map { "n", "<A-g>", function () require "telescope.builtin".live_grep  { additional_args = { "--hidden" } } end }
-map { { "n", "v" }, "<A-a>", vim.lsp.buf.code_action }
-map { "n", "<C-s>", vim.lsp.buf.signature_help }
+U.map { "n", "<A-)>", function () vim.diagnostic.jump({ count =  1 }) end }
+U.map { "n", "<A-(>", function () vim.diagnostic.jump({ count = -1 }) end }
+U.map { "n", "<A-f>", function () require "telescope.builtin".find_files { hidden = true } end }
+U.map { "n", "<A-g>", function () require "telescope.builtin".live_grep  { additional_args = { "--hidden" } } end }
+U.map { { "n", "v" }, "<A-a>", vim.lsp.buf.code_action }
+U.map { "n", "<C-s>", vim.lsp.buf.signature_help }
 
-map { "n", "grr", function () require "telescope.builtin".lsp_references(tmcursor()) end }
-map { "n", "gri", function () require "telescope.builtin".lsp_implementations(tmcursor()) end }
-map { "n", "grd", ":Telescope diagnostics<CR>" }
-map { "n", "grs", ":Telescope session-lens<CR>" }
-map { "n", "gO", ":Telescope lsp_document_symbols<CR>" }
-map { "n", "gQ", vim.lsp.buf.format }
+U.map { "n", "grr", function () require "telescope.builtin".lsp_references(tmcursor()) end }
+U.map { "n", "gri", function () require "telescope.builtin".lsp_implementations(tmcursor()) end }
+U.map { "n", "grd", ":Telescope diagnostics<CR>" }
+U.map { "n", "grs", ":Telescope session-lens<CR>" }
+U.map { "n", "gO", ":Telescope lsp_document_symbols<CR>" }
+U.map { "n", "gQ", vim.lsp.buf.format }
 -- command-line mode readline-style movements.
-map { "c", "<C-a>", "<Home>" }
-map { "c", "<C-e>", "<End>" }
-map { "c", "<C-d>", "<Del>" }
-map { "c", "<C-b>", "<Left>" }
-map { "c", "<C-f>", "<Right>" }
-map { "c", "<A-b>", "<S-Left>" }
-map { "c", "<A-f>", "<S-Right>" }
+U.map { "c", "<C-a>", "<Home>" }
+U.map { "c", "<C-e>", "<End>" }
+U.map { "c", "<C-d>", "<Del>" }
+U.map { "c", "<C-b>", "<Left>" }
+U.map { "c", "<C-f>", "<Right>" }
+U.map { "c", "<A-b>", "<S-Left>" }
+U.map { "c", "<A-f>", "<S-Right>" }
 -- debugger actions.
 -- normal actions
-map { "n", "<leader>dd", function ()
+U.map { "n", "<leader>dd", function ()
         local dap = require "dap"
         dap.set_breakpoint()
         dap.continue()
       end
     }
 -- inspections.
-map { "n", "<leader>db", function () require "dap".toggle_breakpoint() end }
-map { "v", "ghs", function () require "gitsigns".stage_hunk({ vim.fn.line("."), vim.fn.line("v") }) end }
-map { "v", "ghr", function () require "gitsigns".reset_hunk({ vim.fn.line("."), vim.fn.line("v") }) end }
-map { "n", "ghp", function () require "gitsigns".preview_hunk() end }
+U.map { "n", "<leader>db", function () require "dap".toggle_breakpoint() end }
 
 -- textobjects selections.
-map { { "x", "o" }, "af", mk_select "@function.outer" }
-map { { "x", "o" }, "if", mk_select "@function.inner" }
-map { { "x", "o" }, "ac", mk_select "@class.outer" }
-map { { "x", "o" }, "ic", mk_select "@class.inner" }
-map { "n", "<leader>p", mk_swap_next     "@parameter.inner" }
-map { "n", "<leader>P", mk_swap_previous "@parameter.inner" }
+U.map { { "x", "o" }, "af", mk_select "@function.outer" }
+U.map { { "x", "o" }, "if", mk_select "@function.inner" }
+U.map { { "x", "o" }, "ac", mk_select "@class.outer" }
+U.map { { "x", "o" }, "ic", mk_select "@class.inner" }
+U.map { "n", "<leader>p", mk_swap_next     "@parameter.inner" }
+U.map { "n", "<leader>P", mk_swap_previous "@parameter.inner" }
 
 -- # COMMANDS ##################################################################
