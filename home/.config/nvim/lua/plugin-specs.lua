@@ -126,8 +126,10 @@ return
   }
   -- show file change inline.
 , { "lewis6991/gitsigns.nvim"
+  , dependencies = { "HoNamDuong/hybrid.nvim" }
   , config = function ()
       local M = require "gitsigns"
+      local c = require "hybrid.colors".setup()
 
       M.setup
       { signs_staged_enable = false
@@ -163,12 +165,17 @@ return
         M.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
       end }
       U.map { "n", "ghp", M.preview_hunk }
-
+      -- custom commands
       U.defcmd("Gdiff"    , "Gitsigns diff", {})
       U.defcmd("Gblame"   , "Gitsigns blame", {})
       U.defcmd("Gstage"   , "Gitsigns stage_buffer", {})
       U.defcmd("Gunstage" , "Gitsigns reset_buffer_index", {})
       U.defcmd("Greset"   , "Gitsigns reset_buffer", {})
+      -- highlights
+      U.sethl("GitSignsStagedAdd"    , { fg = c.green })
+      U.sethl("GitSignsStagedChange" , { fg = c.blue })
+      U.sethl("GitSignsStagedDelete" , { fg = c.red })
+      U.sethl("GitSignsDiffStaged"   , { fg = c.green })
     end
   }
   -- sub-word movements.

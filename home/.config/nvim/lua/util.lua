@@ -17,6 +17,14 @@ function M.unmap(args)
   vim.keymap.del(mode, lhs, args)
 end
 
+function M.sethl(name, opts)
+  vim.api.nvim_set_hl(0, name, opts)
+end
+
+function M.delhl(name)
+  M.sethl(name, {})
+end
+
 M.defcmd = vim.api.nvim_create_user_command
 
 return M
