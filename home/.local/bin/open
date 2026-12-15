@@ -1,0 +1,3 @@
+#!/usr/bin/env fish
+
+exec explorer.exe (wslpath -w $argv)
