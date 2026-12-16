@@ -132,8 +132,16 @@ return
       local c = require "hybrid.colors".setup()
 
       M.setup
-      { signs_staged_enable = false
+      { signs_staged_enable = true
       , update_debounce = 500
+      , signs_staged =
+        { add          = { text = '┃' }
+        , change       = { text = '┃' }
+        , delete       = { text = '▁' }
+        , topdelete    = { text = '▔' }
+        , changedelete = { text = '~' }
+        , untracked    = { text = '┆' }
+        }
       }
 
       api.nvim_create_autocmd(
