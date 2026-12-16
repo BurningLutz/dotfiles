@@ -146,7 +146,7 @@ return
 
       api.nvim_create_autocmd(
         "FileType"
-      , { pattern  = { "gitsigns-diff", "gitsigns-blame" }
+      , { pattern  = "gitsigns-diff"
         , callback = function (ev)
             local w = api.nvim_get_current_win()
             local b = ev.buf
