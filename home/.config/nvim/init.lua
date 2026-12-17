@@ -5,10 +5,10 @@ math.randomseed(os.time())
 local U = require "util"
 
 -- # CONFIG PRIMITIVES ########################################################
-local opt = vim.opt
 local cmd = vim.cmd
 local api = vim.api
 local g   = vim.g
+local o   = vim.o
 
 -- # UTILS ####################################################################
 local function tmcursor(w, h)
@@ -79,64 +79,73 @@ vim.diagnostic.config
   }
 }
 
+-- ui2
+require "vim._core.ui2".enable({ enable = true })
+
 -- # EDITOR OPTIONS ############################################################
 -- I use dark color scheme.
-opt.background     = "dark"
+o.background = "dark"
 
 -- hide a buffer instead of unloading it.
-opt.hidden         = true
+o.hidden = true
 
 -- treat ambiguous-width chars as single width.
-opt.ambiwidth      = "single"
+o.ambiwidth = "single"
 
 -- make completion for command line mode acts like readline.
-opt.wildmode       = { "longest", "full" }
+o.wildmode = "longest,full"
+
 -- my favorite completion style.
-opt.completeopt    = { "menu", "longest", "noselect" }
+o.completeopt = "menu,longest,noselect"
 
 -- 24-bits true color.
-opt.termguicolors  = true
+o.termguicolors = true
 
 -- make tab to insert two spaces.
-opt.tabstop        = 2
-opt.shiftwidth     = 2
-opt.expandtab      = true
+o.tabstop    = 2
+o.shiftwidth = 2
+o.expandtab  = true
 
 -- show tab as >-, trailing space as -.
-opt.list           = true
-opt.listchars      = { tab = ">-", trail = "-", nbsp = "+" }
+o.list      = true
+o.listchars = "tab:>-,trail:-,nbsp:+"
 
 -- show line number.
-opt.number         = true
+o.number = true
 
 -- open new pane at right bottom.
-opt.splitbelow     = true
-opt.splitright     = true
+o.splitbelow = true
+o.splitright = true
 
 -- swap files cause more trouble.
-opt.swapfile       = false
+o.swapfile = false
+
 -- reduce updatetime to trigger CursorHold event more frequently.
-opt.updatetime     = 100
+o.updatetime = 100
 
 -- always show sign columns.
-opt.signcolumn     = "yes"
+o.signcolumn = "yes"
 
 -- highlight cursor.
-opt.cursorline     = true
-opt.cursorcolumn   = true
+o.cursorline   = true
+o.cursorcolumn = true
 
 -- better visual block editing.
-opt.mouse          = ""
-opt.virtualedit    = "block"
+o.mouse       = ""
+o.virtualedit = "block"
 
 -- session options for auto session.
-opt.sessionoptions = { "blank", "buffers", "curdir", "folds", "help", "tabpages", "winsize", "terminal", "localoptions" }
+o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,terminal,localoptions"
 
 -- let jumplist behaves like a stack and keep viewport.
-opt.jumpoptions    = { "stack", "view", "clean" }
+o.jumpoptions = "stack,view,clean"
 
 -- use inline word diff.
-opt.diffopt        = { "internal", "filler", "closeoff", "indent-heuristic", "inline:word", "linematch:40" }
+o.diffopt = "internal,filler,closeoff,indent-heuristic,inline:word,linematch:40"
+
+-- ui2
+o.messagesopt = "hit-enter,history:500,progress:c,pager:<CR>"
+
 -- # CONFIG VARIABLES ##########################################################
 -- # clipboard
 g.clipboard =
