@@ -180,10 +180,12 @@ return
       U.defcmd("Gunstage" , "Gitsigns reset_buffer_index", {})
       U.defcmd("Greset"   , "Gitsigns reset_buffer", {})
       -- highlights
-      U.sethl("GitSignsStagedAdd"    , { fg = c.green })
-      U.sethl("GitSignsStagedChange" , { fg = c.blue })
-      U.sethl("GitSignsStagedDelete" , { fg = c.red })
-      U.sethl("GitSignsDiffStaged"   , { fg = c.green })
+      U.sethl("GitSignsStagedAdd"          , { fg = c.green })
+      U.sethl("GitSignsStagedChange"       , { fg = c.blue })
+      U.sethl("GitSignsStagedChangedelete" , { fg = c.blue })
+      U.sethl("GitSignsStagedDelete"       , { fg = c.red })
+      U.sethl("GitSignsStagedTopdelete"    , { fg = c.red })
+      U.sethl("GitSignsDiffStaged"         , { fg = c.green })
     end
   }
   -- sub-word movements.
