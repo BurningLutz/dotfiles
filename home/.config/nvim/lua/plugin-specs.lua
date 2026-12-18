@@ -471,4 +471,29 @@ return
       end
     }
   }
+, { "nvim-mini/mini-git"
+  , version = false
+  , config = function ()
+      require "mini.git".setup()
+    end
+  }
+, { "sindrets/diffview.nvim"
+  , dependencies = { "nvim-mini/mini-git" }
+  , config = function ()
+      require "diffview".setup
+      { keymaps =
+        { file_panel =
+          { { "n", "cvc", "<Cmd>Git commit -v<CR>"
+            , { desc = "git commit -v" }
+            }
+          , { "n", "cva", "<Cmd>Git commit -v --amend<CR>"
+            , { desc = "git commit -v --amend" }
+            }
+          }
+        }
+      }
+
+      U.defcmd("Gdiff", "DiffviewOpen", {})
+    end
+  }
 }
