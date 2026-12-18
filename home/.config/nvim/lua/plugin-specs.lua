@@ -15,6 +15,7 @@ return
       , c = { fg = c.fg, bg = c.line }
       }
 
+      ---@diagnostic disable-next-line: undefined-field
       require "lualine".setup
       { options =
         { theme = theme
@@ -218,6 +219,7 @@ return
 
       dashboard.section.buttons.val = btns
 
+      ---@diagnostic disable-next-line: assign-type-mismatch
       dashboard.section.footer.val = fortune()
       dashboard.section.footer.opts.hl = "String"
 
@@ -244,11 +246,11 @@ return
       , pre_save_cmds =
         { function ()
             -- delete buffers that should not be saved into a session.
-            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-              local buf_ft = vim.api.nvim_get_option_value("filetype", { buf = buf })
+            for _, buf in ipairs(api.nvim_list_bufs()) do
+              local buf_ft = api.nvim_get_option_value("filetype", { buf = buf })
 
-              if vim.api.nvim_buf_is_valid(buf) and vim.tbl_contains(ignored_filetypes, buf_ft) then
-                vim.api.nvim_buf_delete(buf, { force = true })
+              if api.nvim_buf_is_valid(buf) and vim.tbl_contains(ignored_filetypes, buf_ft) then
+                api.nvim_buf_delete(buf, { force = true })
               end
             end
           end
@@ -486,7 +488,7 @@ return
   , dependencies = { "mfussenegger/nvim-dap" }
   , opts =
     { virt_text_pos = "eol"
-      ---@diagnostic disable-next-line: unused-local
+      ---@diagnostic disable-next-line: unused
     , display_callback = function (variable, buf, stackframe, node, options)
         return variable.value:gsub("%s+", " ")
       end

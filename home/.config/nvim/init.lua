@@ -62,6 +62,7 @@ end
 -- # PLUGINS ###################################################################
 vim.opt.rtp:prepend "~/.local/share/nvim/lazy/lazy.nvim"
 
+---@diagnostic disable-next-line: param-type-mismatch
 require "lazy".setup "plugin-specs"
 
 -- # LUA API EDITOR CONFIG #####################################################
@@ -210,6 +211,7 @@ api.nvim_create_autocmd(
   "User"
 , { group    = "lualine_augroup"
   , pattern  = "LspProgressStatusUpdated"
+    ---@diagnostic disable-next-line: undefined-field
   , callback = function () require "lualine".refresh() end
   }
 )
@@ -280,19 +282,19 @@ U.map { "n", "<leader>P", mk_swap_previous "@parameter.inner" }
 
 -- multicursor
 U.map { { "x", "n" }, "zc", function ()
-  local ns = vim.api.nvim_create_namespace('nvim.multicursor')
+  local ns = api.nvim_create_namespace('nvim.multicursor')
 
   if vim.fn.mode() == "n" then
-    vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+    api.nvim_buf_clear_namespace(0, ns, 0, -1)
     return
   end
 
   local anchor, cursor = vim.fn.line("v"), vim.fn.line(".")
   local first, last = math.min(anchor, cursor), math.max(anchor, cursor)
 
-  vim.api.nvim_buf_clear_namespace(0, ns, first - 1, last)
+  api.nvim_buf_clear_namespace(0, ns, first - 1, last)
   -- leave visual mode by sending an Esc.
-  vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+  cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
 end }
 
 -- # COMMANDS ##################################################################
