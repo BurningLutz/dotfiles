@@ -143,9 +143,6 @@ o.jumpoptions = "stack,view,clean"
 -- use inline word diff.
 o.diffopt = "internal,filler,closeoff,indent-heuristic,inline:word,linematch:40"
 
--- ui2
-o.messagesopt = "hit-enter,history:500,progress:c,pager:<CR>"
-
 -- # CONFIG VARIABLES ##########################################################
 -- # clipboard
 g.clipboard =
