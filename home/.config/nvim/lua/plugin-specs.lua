@@ -145,27 +145,6 @@ return
         }
       }
 
-      api.nvim_create_autocmd(
-        "FileType"
-      , { pattern  = "gitsigns-diff"
-        , callback = function (ev)
-            local w = api.nvim_get_current_win()
-            local b = ev.buf
-
-            vim.schedule(function ()
-              if api.nvim_win_is_valid(w) and api.nvim_win_get_buf(w) == b then
-                api.nvim_win_call(w, function ()
-                  local width = api.nvim_win_get_width(w)
-
-                  vim.cmd("wincmd L")
-                  vim.cmd("vertical resize " .. width)
-                end)
-              end
-            end)
-          end
-        }
-      )
-
       -- map for hunks.
       U.map { "v", "ghs", function ()
         M.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
@@ -175,7 +154,6 @@ return
       end }
       U.map { "n", "ghp", M.preview_hunk }
       -- custom commands
-      U.defcmd("Gdiff"    , "Gitsigns diff", {})
       U.defcmd("Gblame"   , "Gitsigns blame", {})
       U.defcmd("Gstage"   , "Gitsigns stage_buffer", {})
       U.defcmd("Gunstage" , "Gitsigns reset_buffer_index", {})
@@ -186,7 +164,6 @@ return
       U.sethl("GitSignsStagedChangedelete" , { fg = c.blue })
       U.sethl("GitSignsStagedDelete"       , { fg = c.red })
       U.sethl("GitSignsStagedTopdelete"    , { fg = c.red })
-      U.sethl("GitSignsDiffStaged"         , { fg = c.green })
     end
   }
   -- sub-word movements.
