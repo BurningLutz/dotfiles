@@ -490,7 +490,7 @@ return
           , { "n", "cva", "<Cmd>Git commit -v --amend<CR>"
             , { desc = "git commit -v --amend" }
             }
-          , { "n", "<CR>", require "diffview.actions".focus_entry
+          , { "n", "<cr>", require "diffview.actions".focus_entry
             , { desc = "Open and focus the diff for the selected entry" }
             }
           }
