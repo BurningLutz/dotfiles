@@ -113,7 +113,8 @@ return
     , view = { centralize_selection = true }
     , renderer =
       { group_empty = true
-      , icons = { git_placement = "after" }
+      , highlight_git = "name"
+      , icons = { git_placement = "signcolumn" }
       , indent_width = 1
       }
     , actions =
@@ -123,6 +124,7 @@ return
     , live_filter = { always_show_folders = false }
     , sync_root_with_cwd = true
     , update_focused_file = { enable = true }
+    , help = { sort_by = "desc" }
     }
   }
   -- show file change inline.
@@ -487,6 +489,9 @@ return
             }
           , { "n", "cva", "<Cmd>Git commit -v --amend<CR>"
             , { desc = "git commit -v --amend" }
+            }
+          , { "n", "<CR>", require "diffview.actions".focus_entry
+            , { desc = "Open and focus the diff for the selected entry" }
             }
           }
         }
