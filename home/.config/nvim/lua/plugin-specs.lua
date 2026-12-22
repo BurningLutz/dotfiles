@@ -494,6 +494,9 @@ return
             , { desc = "Open and focus the diff for the selected entry" }
             }
           }
+        , view =
+          { { "n", "zc", false } -- remove zc map since we'll use it.
+          }
         }
       }
 
