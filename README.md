@@ -39,18 +39,21 @@ Use `{{git.name}}` for `git.name` in `profile.nix` and `{{HOME}}` for your home 
 
 # Maintenance
 
-The maintenance is basically made up of two steps: `build` & `home-manager switch`.
+The maintenance is basically made up of two commands:
+- `build`
+- `home-manager switch`.
 
-## Build Distribution
+## Build Distribution & Take Effect
 
-When you change your dotfiles(homefiles, package sets enabled etc.), you need to run `build` to prepare files for home-manager.
-Run `build` again after editing `profile.nix` or a template.
+This is the main command you'd like to use for regular maintenance.
 
-## Switch Snapshot
+When you change your dotfiles (homefiles, package sets switches, profile.nix etc.), you need to run `build` to prepare files for home-manager. It also runs a `home-manager switch` for you.
 
-And then you run `home-manager switch` to take effect.
+## Manually Switch Snapshot
 
-Running `home-manager switch` standalone will also upgrade softwares via nix, do it as you need.
+This is to make anything built to take effect or upgrade nix softwares based on the current nix channel state.
+
+Typically you don't need to do a manual `home-manager switch` (the `build` command does it for you) unless you'd like to upgrade nix softwares without building anything.
 
 ## Package Set Management
 
