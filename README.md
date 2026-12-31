@@ -9,7 +9,7 @@ My dot files.
 # Installation
 
 > [!IMPORTANT]
-> Be sure to copy `profile.nix.example` to `profile.nix` and fill in your Git info before you run `setup`.
+> Be sure to copy `profile.nix.example` to `profile.nix` and fill in your personal info (Git etc.) before you run `setup`.
 
 Simply run `setup`. Don't worry, it's idempotent. :tada::tada::tada:
 
